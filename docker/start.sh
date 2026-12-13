@@ -3,6 +3,9 @@ set -e
 PORT="${PORT:-10000}"
 sed -i "s/^Listen .*/Listen ${PORT}/" /etc/apache2/ports.conf
 sed -i "s/<VirtualHost \*:[0-9]*>/<VirtualHost *:${PORT}>/" /etc/apache2/sites-available/000-default.conf
+if [ -z "$APP_KEY" ]; then
+  export APP_KEY="base64:$(head -c 32 /dev/urandom | base64)"
+fi
 export LOG_CHANNEL="${LOG_CHANNEL:-stderr}"
 php artisan migrate --force
 php artisan db:seed --class=DeploySeeder --force
