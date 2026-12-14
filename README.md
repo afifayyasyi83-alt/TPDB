@@ -1,71 +1,126 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
-
 <p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+    <img src="public/images/games/TopUp%20Game%20Zone%20Logo.png" width="180" alt="TopUpZone logo">
 </p>
 
-## About Laravel
+# TopUpZone
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+TopUpZone is a Laravel application for browsing game top-up packages, creating customer orders, and processing payments with Midtrans Snap. Admins manage the game catalog, package availability, and orders. Fulfillment of purchased game items is handled by an admin.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Features
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- Game catalog with search and name sorting.
+- Game detail and selectable top-up packages with stock validation.
+- Guest and registered-customer checkout with Player ID and optional Server ID.
+- Midtrans Snap payments, payment notifications, and order status updates.
+- Customer login, registration, order history, and profile.
+- Admin login, game/package management, and order monitoring.
 
-## Midtrans Snap payments
+## Technology
 
-The checkout uses Midtrans Snap. Configure the credentials in `.env` (start with Sandbox):
+- PHP 8.3 or later (tested with PHP 8.4).
+- Laravel 13.
+- MySQL/MariaDB or PostgreSQL; SQLite is also supported for development.
+- Midtrans Snap.
+- Composer 2.
+- Node.js 20.19+ or 22.12+ and npm if rebuilding Vite assets.
 
-```dotenv
-MIDTRANS_SERVER_KEY=your-sandbox-server-key
-MIDTRANS_CLIENT_KEY=your-sandbox-client-key
-MIDTRANS_IS_PRODUCTION=false
+## Local installation
+
+1. Install PHP extensions required by Composer and your selected database driver.
+2. Install PHP dependencies and create a local environment file:
+
+   ```sh
+   composer install
+   cp .env.example .env
+   php artisan key:generate
+   ```
+
+   On Windows PowerShell, use `Copy-Item .env.example .env` instead of `cp`.
+3. Set the database connection and credentials in `.env`, create the database, then run:
+
+   ```sh
+   php artisan migrate
+   php artisan db:seed
+   ```
+
+   The seeder creates the catalog only when the games table is empty. It creates the admin only when `ADMIN_PASSWORD` is configured. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` before seeding if you need to create an admin account.
+4. Configure Midtrans Sandbox credentials in `.env` to test checkout:
+
+   ```dotenv
+   MIDTRANS_SERVER_KEY=
+   MIDTRANS_CLIENT_KEY=
+   MIDTRANS_IS_PRODUCTION=false
+   ```
+
+   Keep both keys in the same Midtrans environment. Never commit their values.
+5. If you change the Vite assets, install and build them with a supported Node.js version:
+
+   ```sh
+   npm install
+   npm run build
+   ```
+
+   Start the application with `php artisan serve`.
+
+## Environment configuration
+
+Copy `.env.example` to `.env` for local work. It contains placeholders only. Generate a unique `APP_KEY` with `php artisan key:generate`; do not commit `.env`, database credentials, admin passwords, Midtrans keys, or production secrets.
+
+For production, configure environment variables through the hosting provider's secret/environment settings:
+
+- `APP_ENV=production`
+- `APP_DEBUG=false`
+- `APP_URL=https://your-domain`
+- A production database connection and credentials
+- `SESSION_SECURE_COOKIE=true` when serving over HTTPS
+- The admin email/password and matching Midtrans production keys, if those features are enabled
+
+Do not use a local tunnel URL as the production `APP_URL`. After changing environment values on a deployed instance, rebuild cached configuration with `php artisan config:cache`.
+
+## Database and seed data
+
+Migrations create the users, sessions, cache, jobs, games, packages, and order/payment tables. Seed the game/package catalog and optional admin account with:
+
+```sh
+php artisan db:seed
 ```
 
-Run `php artisan migrate` to add payment tracking fields. After Snap reports a successful payment, the application checks the transaction status directly with Midtrans, updates the order, and returns the customer to the homepage. In the Midtrans dashboard, set the payment notification URL to `https://your-domain/midtrans/notifications`; the application verifies notification signatures and order amounts before updating payment status. The notification URL must be publicly reachable over HTTPS. Set `MIDTRANS_IS_PRODUCTION=true` and use production keys only when switching to a live Midtrans account.
-After changing `.env`, refresh cached configuration with `php artisan config:clear`.
+For deployment, apply migrations without dropping existing tables:
 
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```sh
+php artisan migrate --force
+php artisan db:seed --force
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Do not use `migrate:fresh` or `migrate:refresh` on a database containing real orders. Existing packages receive zero stock when the stock migration first runs; set verified stock quantities in the admin panel before accepting new orders. Orders reserve one package unit and restore it if a payment fails or expires.
 
-## Contributing
+## Midtrans notifications
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Configure the notification URL in the Midtrans dashboard as `https://your-domain/midtrans/notifications`. The endpoint must be publicly reachable over HTTPS. Payment signatures are checked with the Midtrans server key, and notification amounts are checked against the order before payment status changes.
 
-## Code of Conduct
+## Tests
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Run the PHPUnit feature and unit suites with:
 
-## Security Vulnerabilities
+```sh
+php artisan test
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Deployment
 
-## License
+For a conventional PHP host:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+1. Deploy the application with the web document root set to `public/`.
+2. Install production PHP dependencies with `composer install --no-dev --optimize-autoloader`.
+3. Configure the production environment and secrets in the hosting control panel.
+4. Ensure `storage/` and `bootstrap/cache/` are writable by the web-server user.
+5. Run `php artisan migrate --force` and, when needed, `php artisan db:seed --force`.
+6. Run `php artisan storage:link` if public storage files are used.
+7. Cache configuration and views with `php artisan config:cache` and `php artisan view:cache`.
+8. Configure the Midtrans notification URL and verify a Sandbox transaction before switching to production.
+
+The included Dockerfile installs MySQL and PostgreSQL PDO drivers. Provide a persistent `APP_KEY`, database settings, and payment credentials through the container environment. The container runs migrations and the non-destructive deployment seeder at startup.
+
+## GitHub
+
+Before pushing, review `git status` and confirm that `.env`, database files, logs, build output, and credentials are not staged. Commit source changes, migrations, tests, and this README; keep production secrets in the hosting provider's secret store.

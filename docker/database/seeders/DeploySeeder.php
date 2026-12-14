@@ -18,11 +18,11 @@ class DeploySeeder extends Seeder
             TopupPackage::query()->update(['stock' => 100]);
         }
 
-        $email = env('ADMIN_EMAIL');
-        $password = env('ADMIN_PASSWORD');
+        $email = config('services.admin.email');
+        $password = config('services.admin.password');
 
         if ($email && $password && ! User::where('email', $email)->exists()) {
-            $user = new User();
+            $user = new User;
             $user->forceFill([
                 'name' => 'Admin TopUpZone',
                 'email' => $email,
