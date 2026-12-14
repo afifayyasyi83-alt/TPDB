@@ -86,6 +86,22 @@ class TopupPackageSeeder extends Seeder
                     ['name' => '4500 Robux', 'quantity' => 4500, 'price' => 650000],
                 ],
             ],
+
+                        [
+                'game' => [
+                    'name' => 'eFootball',
+                    'slug' => 'e-football',
+                    'description' => 'Top up eFootball Coins untuk memperkuat tim impianmu.',
+                    'icon' => '⚽',
+                    'theme' => 'ml',
+                    'is_active' => true,
+                ],
+                'packages' => [
+                    ['name' => '130 Coins', 'quantity' => 130, 'price' => 15000],
+                    ['name' => '550 Coins', 'quantity' => 550, 'price' => 65000],
+                    ['name' => '1040 Coins', 'quantity' => 1040, 'price' => 120000],
+                ],
+            ],
         ];
 
         foreach ($catalog as $item) {
