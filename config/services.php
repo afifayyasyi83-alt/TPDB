@@ -50,4 +50,9 @@ return [
             : 'https://app.sandbox.midtrans.com/snap/snap.js',
     ],
 
+    'admin' => [
+        'email' => env('ADMIN_EMAIL', 'admin@topupzone.test'),
+        'password' => env('ADMIN_PASSWORD'),
+    ],
+
 ];

@@ -1,17 +1,15 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use Illuminate\Http\Request;
-
-use App\Http\Controllers\HomeController;
-use App\Http\Controllers\TopUpController;
 use App\Http\Controllers\AdminAuthController;
+use App\Http\Controllers\AdminGameController;
 use App\Http\Controllers\AdminOrderController;
 use App\Http\Controllers\AdminPackageController;
-use App\Http\Controllers\AdminGameController;
 use App\Http\Controllers\CustomerAuthController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MidtransNotificationController;
-
+use App\Http\Controllers\TopUpController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
@@ -43,6 +41,7 @@ Route::get('/admin/login', [AdminAuthController::class, 'create'])
     ->name('login');
 
 Route::post('/admin/login', [AdminAuthController::class, 'store'])
+    ->middleware('throttle:login')
     ->name('admin.login.store');
 
 Route::get('/akun/daftar', [CustomerAuthController::class, 'registerForm'])
@@ -55,12 +54,13 @@ Route::get('/akun/login', [CustomerAuthController::class, 'loginForm'])
     ->name('customer.login');
 
 Route::post('/akun/login', [CustomerAuthController::class, 'login'])
+    ->middleware('throttle:login')
     ->name('customer.login.store');
 
 Route::get('/akun/profil', function (Request $request) {
     $customer = $request->user();
 
-    if (!$customer) {
+    if (! $customer) {
         return redirect()->route('customer.login');
     }
 
@@ -74,7 +74,6 @@ Route::get('/akun/riwayat', [CustomerAuthController::class, 'history'])
 
 Route::post('/akun/logout', [CustomerAuthController::class, 'logout'])
     ->name('customer.logout');
-
 
 Route::middleware('auth')->group(function () {
 
