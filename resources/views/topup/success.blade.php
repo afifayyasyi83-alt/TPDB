@@ -1468,7 +1468,6 @@
 
     @php
         $orderPageConfig = [
-            'openMidtransSnap' => (bool) $openMidtransSnap,
             'paymentConfirmUrl' => route('topup.payment.confirm', ['order' => $order->order_code]),
             'statusUrl' => route('topup.status', ['order' => $order->order_code]),
             'homeUrl' => route('home'),
@@ -1526,7 +1525,6 @@
 
         const pageConfig = JSON.parse(document.getElementById('orderPageConfig').textContent);
         const payNowButton = document.getElementById('payNowButton');
-        const openMidtransSnap = pageConfig.openMidtransSnap;
         const paymentConfirmUrl = pageConfig.paymentConfirmUrl;
         const statusUrl = pageConfig.statusUrl;
         const homeUrl = pageConfig.homeUrl;
@@ -1719,10 +1717,6 @@
             };
 
             payNowButton.addEventListener('click', openSnapCheckout);
-
-            if (openMidtransSnap) {
-                openSnapCheckout();
-            }
         }
     </script>
 </body>

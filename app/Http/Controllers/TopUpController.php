@@ -127,8 +127,7 @@ class TopUpController extends Controller
         }
 
         return redirect()
-            ->route('topup.success', ['order' => $topupOrder->order_code])
-            ->with('open_midtrans_snap', true);
+            ->route('topup.success', ['order' => $topupOrder->order_code]);
     }
 
     public function success(string $order, MidtransService $midtrans): View
@@ -146,7 +145,6 @@ class TopUpController extends Controller
             'midtransConfigured' => $midtrans->isConfigured(),
             'canPay' => in_array($topupOrder->payment_status, ['unpaid', 'pending'], true)
                 && $topupOrder->status !== 'completed',
-            'openMidtransSnap' => (bool) session('open_midtrans_snap', false),
         ]);
     }
 

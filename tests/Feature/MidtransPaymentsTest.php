@@ -45,7 +45,8 @@ class MidtransPaymentsTest extends TestCase
         $orderResponse->assertSessionHas('topup_guest_order_codes', [$order->order_code]);
 
         $this->post(route('topup.payment.start', ['order' => $order->order_code]))
-            ->assertRedirect(route('topup.success', ['order' => $order->order_code]));
+            ->assertRedirect(route('topup.success', ['order' => $order->order_code]))
+            ->assertSessionMissing('open_midtrans_snap');
 
         $this->assertDatabaseHas('topup_orders', [
             'id' => $order->id,
@@ -58,6 +59,7 @@ class MidtransPaymentsTest extends TestCase
             ->assertSee('Pembayaran Midtrans')
             ->assertSee('Bayar Sekarang')
             ->assertSee('snap-token-123')
+            ->assertDontSee('openSnapCheckout();')
             ->assertSee('returnHomeAfterPayment')
             ->assertSee('pollOrderStatus');
 
